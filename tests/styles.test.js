@@ -194,6 +194,33 @@ describe("TV layout + bounded chord selects (feature 005, FR-304/FR-305)", () =>
     assert.match(tv[1], /#controls select[^{]*\{[^}]*font-size:/);
   });
 
+  test("AC-5.2.2 — Short viewports get compact controls and a fretboard-first layout", () => {
+    const open = "@media (min-width: 768px) and (max-height: 600px) {";
+    const start = css.indexOf(open);
+    assert.ok(start >= 0, "expected a short-viewport tier inside the no-scroll width");
+    const short = css.slice(start + open.length, css.indexOf("\n}", start));
+    // Header, control strip and footer all compact...
+    assert.match(short, /header h1\s*\{[^}]*font-size:/);
+    assert.match(short, /#controls\s*\{[^}]*gap:/);
+    assert.match(short, /\.control-label\s*\{[^}]*font-size:/);
+    assert.match(short, /#controls select[^{]*\{[^}]*font-size:/);
+    assert.match(short, /footer#credits\s*\{[^}]*font-size:/);
+    // ...the stacked groups are laid side by side...
+    assert.match(short, /#fret-range-controls[^{]*\{[^}]*display:\s*grid/);
+    // ...without overriding the `hidden` attribute that removes the stringed-only
+    // controls in Piano mode: every #controls child given a display here is guarded.
+    for (const [selectors] of short.matchAll(/([^{}]+)\{[^}]*display:\s*(?:grid|flex)/g)) {
+      for (const sel of selectors.split(",").map((x) => x.trim()).filter((x) => /^#controls > #/.test(x))) {
+        assert.match(sel, /:not\(\[hidden\]\)$/, `${sel} would un-hide a hidden control group`);
+      }
+    }
+    // ...and the tier sits after the base rules it tightens, or the cascade drops it.
+    for (const base of ["\n.fret-range-thumb {", "\n.chord-summary {", "\n#chord-root-select,\n#chord-quality-select {\n  max-width: 12rem"]) {
+      const at = css.lastIndexOf(base);
+      assert.ok(at >= 0 && at < start, `short tier must come after ${base.trim()}`);
+    }
+  });
+
   test("AC-5.3.1 — Chord picker dropdowns have a bounded width", () => {
     const rules = css.match(/#chord-root-select,\s*#chord-quality-select\s*\{[^}]*\}/g) || [];
     assert.ok(rules.length >= 1, "expected a shared width rule for the chord selects");

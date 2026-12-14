@@ -48,6 +48,18 @@
   widths in headless Chromium; attach to the Review PR. Maintainer merges (Review
   landing — taste is the deliverable).
 
+## Phase 5: Short-viewport tier (2026-12-14)
+
+- [X] T522 [US2] In `tests/styles.test.js`: test named `AC-5.2.2 — Short viewports
+  get compact controls and a fretboard-first layout` (a `max-height: 600px` tier inside
+  the no-scroll width, compacting header/controls/footer, placed after the base control
+  rules it overrides, and never un-hiding `[hidden]` control groups).
+- [X] T523 [US2] In `src/css/styles.css`: add the short tier
+  (`@media (min-width: 768px) and (max-height: 600px)`) at the end of the file —
+  one-line header, tighter control strip, reset/fret-reference/Play laid beside their
+  controls, footer inline. Adds AC-5.2.2; revises FR-304. Reported by the maintainer
+  from a Hisense TV browser where the fretboard rendered ~18px tall.
+
 ## Dependencies
 
 - T509 before gates; T501/T502 before T510/T511; T520/T521 last.
@@ -71,3 +83,9 @@ computational WCAG AA gate) with the FR-051 token rename mirrored in
 Chromium at 390/1024/1920px — the fretboard container now takes 73% of a 1080p viewport
 (controls strip ~200px, two rows); screenshots attached to the Review PR conversation.
 Review landing: maintainer merges after looking.*
+
+*2026-12-14 — T522/T523 done. Headless Chromium at 960x540 (the viewport the TV
+reports): fretboard height 18px → 358px (402px in Piano mode), controls 270px → 122px,
+no page scroll. 1280x720, 1920x1080, 1024x768 and 390x844 measure identically before
+and after. Not verified on the Hisense browser itself — if it enforces a minimum font
+size the strip will be taller than measured.*

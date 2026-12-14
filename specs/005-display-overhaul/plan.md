@@ -72,3 +72,4 @@ Not applicable.
 |---|---|---|---|---|
 | **P-401** | Unified high-contrast degree palette + chord-tone ring | AC-5.1.1, AC-5.1.2, AC-5.1.3 | T510 | T501 |
 | **P-402** | TV-tier compact layout + bounded chord selects | AC-5.2.1, AC-5.3.1 | T511 | T502 |
+| **P-403** | Short-viewport compact tier (TV browsers reporting a small viewport) | AC-5.2.2 | T523 | T522 |
