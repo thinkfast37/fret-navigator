@@ -14,7 +14,7 @@ import {
 } from "./theory.js";
 
 const STORAGE_KEY = "fret-navigator-settings";
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 // UAT round 1 section C3: all 12 canonical roots, not naturals-only.
 const VALID_ROOTS = ROOTS.map((r) => r.label);
@@ -66,6 +66,9 @@ function defaultState() {
     // Feature 009 (FR-705, R-902): piano keys tinted by their notes' colours. One per app
     // — only the piano has keys — and kept while a stringed instrument is shown.
     keyHue: true,
+    // Feature 010 (FR-807, R-1003): in Chord view, the scale's notes outside the chord
+    // drawn as labelled gray extension markers (on) or faint unlabelled dots (off).
+    showExtensions: true,
   };
 }
 
@@ -202,6 +205,14 @@ export function setKeyHue(keyHue) {
   save();
 }
 
+// Implements feature 010, FR-805/FR-807 (AC-10.2.2, AC-10.2.3): the Show extensions
+// choice. Only true or false is a choice the toggle offers.
+export function setShowExtensions(showExtensions) {
+  if (typeof showExtensions !== "boolean") return;
+  state.showExtensions = showExtensions;
+  save();
+}
+
 // Implements Story 7, FR-025/FR-026: fret-range slider bounds
 export function setFretRange(lowerBound, upperBound) {
   let lower = Math.max(0, Math.min(24, lowerBound));
@@ -261,6 +272,7 @@ function isValidStoredState(data) {
   if (data.capoFret > 0 && data.fretRange.lowerBound !== data.capoFret) return false;
   if (!VALID_KEY_COUNTS.includes(data.keyCount)) return false;
   if (typeof data.keyHue !== "boolean") return false;
+  if (typeof data.showExtensions !== "boolean") return false;
   return true;
 }
 
@@ -316,11 +328,18 @@ function migrateV4ToV5(data) {
   return { ...data, schemaVersion: 5, keyHue: true };
 }
 
+// v5 -> v6 (feature 010, AC-10.3.2 / research R-1003): Show extensions starts on;
+// every earlier setting is kept.
+function migrateV5ToV6(data) {
+  return { ...data, schemaVersion: 6, showExtensions: true };
+}
+
 function migrate(data) {
   if (data.schemaVersion === 1) data = migrateV1ToV2(data);
   if (data.schemaVersion === 2) data = migrateV2ToV3(data);
   if (data.schemaVersion === 3) data = migrateV3ToV4(data);
   if (data.schemaVersion === 4) data = migrateV4ToV5(data);
+  if (data.schemaVersion === 5) data = migrateV5ToV6(data);
   return data;
 }
 

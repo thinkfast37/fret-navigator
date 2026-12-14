@@ -3,6 +3,10 @@
   --color-fg: #e8e8e8;
   --color-neutral: #3a3f47;
   --color-neutral-text: #d8d8d8;
+  /* Feature 010 (FR-803, R-1002): the three grays of a Chord view extension marker. */
+  --color-extension-fill: #2a2e35;
+  --color-extension-border: #6b717b;
+  --color-extension-text: #c3c7ce;
 
   /* Chromatic degree-role colors (feature 005, FR-301/FR-302): ONE deep
      saturated token per role, used identically in Scale and Chord view. Every
@@ -379,6 +383,23 @@ footer#credits button {
   r: 6;
 }
 
+/* Feature 010 (AC-10.1.3, FR-803): with Show extensions on, a ghost is drawn as
+   an extension - smaller than a chord tone (r 16), dark gray with a gray border
+   and a light gray label, so it reads without competing with the chord. */
+.note.is-ghost.is-extension .note-marker {
+  fill: var(--color-extension-fill);
+  stroke: var(--color-extension-border);
+  stroke-width: 1.5;
+  opacity: 1;
+  r: 11;
+}
+
+.note.is-ghost.is-extension .note-label {
+  fill: var(--color-extension-text);
+  font-size: 10px;
+  font-weight: 400;
+}
+
 .note.chord-hidden {
   display: none;
 }
@@ -683,13 +704,15 @@ footer#credits button {
 }
 
 .label-mode-buttons,
-.key-hue-buttons {
+.key-hue-buttons,
+.show-extensions-buttons {
   display: flex;
   gap: 0.3rem;
 }
 
 .label-mode-buttons button[aria-pressed="true"],
-.key-hue-buttons button[aria-pressed="true"] {
+.key-hue-buttons button[aria-pressed="true"],
+.show-extensions-buttons button[aria-pressed="true"] {
   background: var(--color-fg);
   color: var(--color-text-on-bright);
   font-weight: 700;
@@ -815,6 +838,28 @@ button {
 
 .piano-key-black .note.is-ghost .note-marker {
   r: 4;
+}
+
+/* Feature 010 (AC-10.1.3, AC-10.1.6): extension markers on keys, smaller than
+   the keys' chord tones (white r 13, black r 9). */
+.piano-key .note.is-ghost.is-extension .note-marker {
+  fill: var(--color-extension-fill);
+  stroke: var(--color-extension-border);
+  opacity: 1;
+  r: 9;
+}
+
+.piano-key-black .note.is-ghost.is-extension .note-marker {
+  r: 6;
+  stroke-width: 1;
+}
+
+.piano-key .note.is-ghost.is-extension .note-label {
+  font-size: 8px;
+}
+
+.piano-key-black .note.is-ghost.is-extension .note-label {
+  font-size: 6px;
 }
 
 /* Feature 005 (AC-5.2.2): short tier. A TV browser can report a small,

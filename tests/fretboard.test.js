@@ -37,6 +37,7 @@ function flush() {
 
 const state = await import("../src/js/state.js");
 const fretboard = await import("../src/js/fretboard.js");
+const theory = await import("../src/js/theory.js");
 
 // Feature 007: state now carries the selected instrument and one remembered tuning per
 // instrument. The helper still takes a single `tuning` — the ACTIVE one — and files it
@@ -294,7 +295,8 @@ describe("render (feature 003: Chord view filtering)", () => {
   });
 
   test("AC-3.2.3 — Chord view ghosts the remaining scale tones", () => {
-    fretboard.render(baseState(gMajorInC));
+    // AC-3.2.3 as revised 2026-12-14: the criterion describes Show extensions off.
+    fretboard.render(baseState({ ...gMajorInC, showExtensions: false }));
     const ghostSemitones = new Set([0, 4, 5, 9]); // C E F A: in scale, not in G major
     for (let f = 0; f <= 24; f++) {
       const g = noteEl(0, f);
@@ -302,6 +304,7 @@ describe("render (feature 003: Chord view filtering)", () => {
       assert.equal(g.classList.contains("is-ghost"), ghostSemitones.has(semitone));
       if (ghostSemitones.has(semitone)) {
         assert.equal(g.querySelector(".note-label").textContent, "", "ghosts are unlabelled");
+        assert.ok(!g.classList.contains("is-extension"));
       }
     }
   });
@@ -755,5 +758,117 @@ describe("render (feature 007: instrument string count and physical row order)",
     );
     assert.equal(Number(noteEl(0, 0).dataset.midiNote), 69); // A4, still string 1 on top
     assert.equal(Number(noteEl(3, 0).dataset.midiNote), 55); // G3, string 4 at the bottom
+  });
+});
+
+// ---- Feature 010: chord extensions (T1001, T1002; P-901, P-902) ----
+
+describe("render (feature 010: chord extensions)", () => {
+  const allNotes = () => [...document.querySelectorAll(".note")];
+  const pc = (el) => Number(el.dataset.pitchClassSemitone);
+  const pcsOf = (selector) => [...new Set([...document.querySelectorAll(selector)].map(pc))].sort((a, b) => a - b);
+  const chordView = (overrides) => baseState({ root: "D", scaleId: "ionian", viewMode: "chord", showExtensions: true, ...overrides });
+
+  test("AC-10.1.1 — Scale notes outside the chord become labelled extension markers", () => {
+    // D major in D Ionian: the extensions are E, G, B and C#.
+    fretboard.render(chordView());
+    assert.deepEqual(pcsOf(".note.is-extension"), [1, 4, 7, 11]);
+    assert.deepEqual(pcsOf(".note.is-chord-tone"), [2, 6, 9]);
+
+    // The label is the label setting's, exactly as the same note carries in Scale view.
+    for (const labelMode of ["notes", "degrees", "intervals"]) {
+      fretboard.render(chordView({ viewMode: "scale", labelMode }));
+      const scaleLabels = new Map(allNotes().map((el) => [el.id, el.querySelector(".note-label").textContent]));
+      fretboard.render(chordView({ labelMode }));
+      const extensions = allNotes().filter((el) => el.classList.contains("is-extension"));
+      assert.ok(extensions.length > 0);
+      for (const el of extensions) {
+        const label = el.querySelector(".note-label").textContent;
+        assert.notEqual(label, "", `${labelMode}: ${el.id} is labelled`);
+        assert.equal(label, scaleLabels.get(el.id), `${labelMode}: ${el.id} carries its ordinary label`);
+      }
+    }
+    fretboard.render(chordView({ labelMode: "notes" }));
+    assert.equal(noteEl(0, 0).querySelector(".note-label").textContent, "E", "open high E, the 2nd of D");
+    fretboard.render(chordView({ labelMode: "degrees" }));
+    assert.equal(noteEl(0, 0).querySelector(".note-label").textContent, "2");
+
+    // Every chord quality: extensions are exactly the scale minus the chord.
+    const scale = new Set([2, 4, 6, 7, 9, 11, 1]); // D Ionian
+    for (const { id, intervals } of theory.CHORD_QUALITIES) {
+      fretboard.render(chordView({ chordQualityId: id }));
+      const chord = new Set(intervals.map((i) => (2 + i) % 12));
+      const expected = [...scale].filter((s) => !chord.has(s)).sort((a, b) => a - b);
+      assert.deepEqual(pcsOf(".note.is-extension"), expected, id);
+    }
+  });
+
+  test("AC-10.1.2 — Only notes of the key become extensions", () => {
+    // D major (D F# A) in C Ionian: F# is outside the key.
+    fretboard.render(chordView({ root: "C", chordRootOffset: 2, chordQualityId: "major" }));
+    assert.deepEqual(pcsOf(".note.is-chord-tone"), [2, 6, 9], "D, F# and A render fully");
+    assert.deepEqual(pcsOf(".note.is-extension"), [0, 4, 5, 7, 11], "C, E, F, G and B");
+    assert.deepEqual(pcsOf(".note.chord-hidden"), [1, 3, 8, 10], "everything else stays hidden");
+    for (const el of allNotes()) {
+      const kinds = ["is-chord-tone", "is-extension", "chord-hidden"].filter((c) => el.classList.contains(c));
+      assert.equal(kinds.length, 1, `${el.id} is exactly one of chord tone, extension, hidden`);
+    }
+  });
+
+  test("AC-10.1.4 — Extensions follow the capo highlight root in Relative mode", () => {
+    fretboard.render(chordView({
+      root: "C", chordRootOffset: 0, chordQualityId: "major",
+      capoFret: 3, capoLabelMode: "relative", fretRange: { lowerBound: 3, upperBound: 24 },
+    }));
+    // Shifted to Eb Ionian (Eb F G Ab Bb C D) with an Eb major chord (Eb G Bb).
+    assert.deepEqual(pcsOf(".note.is-chord-tone"), [3, 7, 10]);
+    assert.deepEqual(pcsOf(".note.is-extension"), [0, 2, 5, 8], "C, D, F and Ab");
+  });
+
+  test("AC-10.1.5 — Extension markers stay playable and are announced as extensions", async () => {
+    fretboard.render(chordView());
+    const extension = allNotes().find(
+      (el) => el.classList.contains("is-extension") && !el.classList.contains("fret-hidden") && el.dataset.isPlayable === "true"
+    );
+    assert.ok(extension, "expected a visible playable extension");
+    assert.equal(extension.getAttribute("tabindex"), "0", "in the tab order");
+    assert.match(extension.getAttribute("aria-label"), /, extension,/);
+    for (const el of allNotes().filter((n) => n.classList.contains("is-chord-tone"))) {
+      assert.doesNotMatch(el.getAttribute("aria-label"), /extension/);
+    }
+    const before = instrumentPlayCalls.length;
+    extension.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
+    await flush();
+    assert.equal(instrumentPlayCalls.length, before + 1);
+    assert.equal(instrumentPlayCalls[before], Number(extension.dataset.midiNote), "its true sounding pitch");
+  });
+
+  test("AC-10.2.2 — Turning extensions off restores the faint unlabelled dots: the board", () => {
+    fretboard.render(chordView());
+    const look = () => allNotes().map((el) => `${el.id}:${["is-chord-tone", "is-ghost", "chord-hidden"].filter((c) => el.classList.contains(c))}`);
+    const on = look();
+    const chordLabels = () => allNotes().filter((el) => el.classList.contains("is-chord-tone")).map((el) => el.textContent);
+    const chordLabelsOn = chordLabels();
+
+    fretboard.render(chordView({ showExtensions: false }));
+    assert.equal(document.querySelectorAll(".note.is-extension").length, 0);
+    assert.deepEqual(look(), on, "the same chord tones, ghosts and hidden notes");
+    assert.deepEqual(chordLabels(), chordLabelsOn, "chord tones unchanged");
+    for (const el of document.querySelectorAll(".note.is-ghost")) {
+      assert.equal(el.querySelector(".note-label").textContent, "", "ghosts are unlabelled again");
+    }
+
+    fretboard.render(chordView());
+    assert.deepEqual(pcsOf(".note.is-extension"), [1, 4, 7, 11], "and they return");
+  });
+
+  test("AC-10.2.4 — Scale view is unchanged by the Show extensions choice", () => {
+    const look = () => allNotes().map((el) => `${el.getAttribute("class")}|${el.textContent}|${el.getAttribute("aria-label")}`);
+    fretboard.render(chordView({ viewMode: "scale", showExtensions: true }));
+    const on = look();
+    assert.equal(document.querySelectorAll(".note.is-extension").length, 0);
+    fretboard.render(chordView({ viewMode: "scale", showExtensions: false }));
+    assert.deepEqual(look(), on);
+    assert.equal(document.querySelectorAll(".note.is-extension").length, 0);
   });
 });

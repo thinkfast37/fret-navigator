@@ -718,6 +718,32 @@ export function updateChordInfo() {
   viewGroup.appendChild(viewRow);
   container.appendChild(viewGroup);
 
+  // Feature 010 (FR-805, AC-10.2.1, AC-10.2.2): Show extensions On/Off. It only
+  // changes Chord view, so it is only offered there.
+  if (appState.viewMode === "chord") {
+    const extensionsGroup = el("div", { class: "chord-subcontrol", id: "show-extensions-controls" });
+    extensionsGroup.appendChild(controlLabel("Show extensions"));
+    const extensionsRow = el("div", { class: "show-extensions-buttons", role: "group", "aria-label": "Show extensions" });
+    for (const mode of [
+      { value: true, label: "On" },
+      { value: false, label: "Off" },
+    ]) {
+      const button = el("button", {
+        type: "button",
+        "data-show-extensions": String(mode.value),
+        text: mode.label,
+        "aria-pressed": String(appState.showExtensions === mode.value),
+      });
+      button.addEventListener("click", () => {
+        state.setShowExtensions(mode.value);
+        rerender();
+      });
+      extensionsRow.appendChild(button);
+    }
+    extensionsGroup.appendChild(extensionsRow);
+    container.appendChild(extensionsGroup);
+  }
+
   // Chord summary (AC-3.2.9): name + spelled tones, ALWAYS anchored to the
   // TRUE root (FR-108) - it can legitimately diverge from the fretboard's
   // capo+Relative-shifted highlighting, matching the FR-047/FR-048 split.

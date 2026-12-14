@@ -606,3 +606,43 @@ describe("piano sound (feature 008, US4)", () => {
     selectInstrument("guitar");
   });
 });
+
+// ---- Feature 010: chord extensions on the piano (T1001, P-901) ----
+
+describe("piano chord extensions (feature 010)", () => {
+  test("AC-10.1.6 — The piano shows extensions on its keys", () => {
+    selectInstrument("piano");
+    state.setRoot("C");
+    state.setScaleId("ionian");
+    state.setChordRootOffset(2);
+    state.setChordQualityId("major"); // D major in C Ionian: D F# A
+    state.setViewMode("chord");
+    state.setShowExtensions(true);
+    fretboard.render(state.getState());
+
+    const noteOf = (key) => key.querySelector(".note");
+    for (const key of pianoKeys()) {
+      const semitone = midiOf(key) % 12;
+      const isExtension = [0, 4, 5, 7, 11].includes(semitone); // C E F G B
+      assert.equal(noteOf(key).classList.contains("is-extension"), isExtension, `key ${midiOf(key)}`);
+      if (isExtension) {
+        assert.notEqual(key.querySelector(".note-label").textContent, "", `key ${midiOf(key)} is labelled`);
+        assert.match(key.getAttribute("aria-label"), /, extension$/);
+      } else if (![2, 6, 9].includes(semitone)) {
+        assert.ok(noteOf(key).classList.contains("chord-hidden"), `key ${midiOf(key)} carries no marker`);
+      }
+    }
+    assert.equal(pianoKeys().find((k) => midiOf(k) === 60).querySelector(".note-label").textContent, "C");
+
+    // Off: the same keys go back to unlabelled ghosts.
+    state.setShowExtensions(false);
+    fretboard.render(state.getState());
+    assert.equal(document.querySelectorAll(".piano-key .note.is-extension").length, 0);
+    assert.equal(pianoKeys().find((k) => midiOf(k) === 60).querySelector(".note-label").textContent, "");
+
+    state.setShowExtensions(true);
+    state.setChordRootOffset(0);
+    state.setViewMode("scale");
+    selectInstrument("guitar");
+  });
+});

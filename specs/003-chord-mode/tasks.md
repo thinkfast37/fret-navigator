@@ -158,6 +158,13 @@ tests first within each group.
   required this. Files: `src/css/styles.css`, `tests/styles.test.js` (two source-level
   tests named for AC-3.2.2; the existing jsdom tests could not see this because they never
   load the stylesheet).
+- [X] T323 [US2] **Spec revision (AC-3.2.3)**, 2026-12-14, ahead of feature 010: the
+  criterion now reads "Chord view is active and Show extensions is off". Feature 010's
+  toggle (on by default) draws the same positions as labelled gray extension markers
+  (AC-10.1.1); with it off AC-3.2.3 holds unchanged. Its test in
+  `tests/fretboard.test.js` now states the precondition (`showExtensions: false`) and
+  asserts no ghost is an extension — nothing was relaxed. Files:
+  `specs/003-chord-mode/spec.md`, `tests/fretboard.test.js`.
 
 ---
 

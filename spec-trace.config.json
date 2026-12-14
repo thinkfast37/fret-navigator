@@ -44,6 +44,11 @@
       "spec": "specs/009-piano-key-hue/spec.md",
       "plan": "specs/009-piano-key-hue/plan.md",
       "tasks": "specs/009-piano-key-hue/tasks.md"
+    },
+    {
+      "spec": "specs/010-chord-extensions/spec.md",
+      "plan": "specs/010-chord-extensions/plan.md",
+      "tasks": "specs/010-chord-extensions/tasks.md"
     }
   ],
   "matrix": "specs/traceability-matrix.md",
