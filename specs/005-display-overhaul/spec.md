@@ -66,6 +66,19 @@ board gets the majority of the viewport height.
   a wide-viewport style tier tightens control spacing, font sizes, and select heights
   so the control strip stays compact.
 
+- **AC-5.2.2** — Short viewports get compact controls and a fretboard-first layout
+
+  **Given** the no-scroll layout is active and the viewport is short (600px tall or
+  less) at any width, **When** the page renders, **Then** a short-viewport style tier
+  compacts the header, control strip, and footer harder than the wide tier, lays the
+  stacked control groups side by side, and leaves controls hidden for the current
+  instrument hidden.
+
+  *(Added 2026-12-14: AC-5.2.1 keyed compactness to width alone. A Hisense TV's
+  built-in browser reports a zoomed-in viewport of roughly 960x540, which never
+  reaches the 1280px tier, so the TV got the roomy tablet controls in 540px of height
+  and the fretboard was left about 18px tall. Height, not width, is what runs out.)*
+
 ---
 
 ### User Story 3 - Narrow chord pickers (Priority: P2)
@@ -107,7 +120,8 @@ borrowed-from descriptions live in the open option list, not in the collapsed co
   unchanged degree color.
 - **FR-304**: At the no-scroll breakpoint and above, the fretboard container MUST be
   the growing flex region; a wide-viewport tier (≥ 1280px) MUST apply compact control
-  styling.
+  styling. *(Revised 2026-12-14: a short-viewport tier (≤ 600px tall, any no-scroll
+  width) MUST also apply compact styling — see AC-5.2.2.)*
 - **FR-305**: The chord root and quality selects MUST carry a bounded max-width.
 - **FR-306**: Root markers, diatonic borders, and label presence MUST remain non-color
   cues (no regression of the color-independence rules).

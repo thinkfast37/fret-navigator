@@ -14,14 +14,14 @@
 -->
 
 **Feature**: specs/001-fretboard-visualizer/spec.md, specs/002-default-root-scale/spec.md, specs/003-chord-mode/spec.md, specs/004-play-chord/spec.md, specs/005-display-overhaul/spec.md, specs/006-key-aware-chords/spec.md, specs/007-instrument-ukulele/spec.md, specs/008-instrument-piano/spec.md, specs/009-piano-key-hue/spec.md
-**Criteria**: 156 across 34 User Stories
+**Criteria**: 157 across 34 User Stories
 
-**Coverage**: 105 of 156 criteria proven (67.3%)
+**Coverage**: 106 of 157 criteria proven (67.5%)
 
 | | Criteria | Share |
 |---|---|---|
-| 🟢 Proven | 105 | 67.3% |
-| 🔴 Gap — CRITICAL | 51 | 32.7% |
+| 🟢 Proven | 106 | 67.5% |
+| 🔴 Gap — CRITICAL | 51 | 32.5% |
 
 A row is one *criterion*: an Acceptance Criterion that asserts one thing, or one Case of
 an AC that asserts several. 🖵 marks a criterion that describes something a person sees or
@@ -72,7 +72,7 @@ fail the build, and it is outstanding work — never a settled decision.
 | 🟢 US-3.4 | 1 | **1** | · | · | · | · | · |
 | 🟢 US-4.1 | 4 | **4** | · | · | · | · | · |
 | 🟢 US-5.1 | 3 | **3** | · | · | · | · | · |
-| 🟢 US-5.2 | 1 | **1** | · | · | · | · | · |
+| 🟢 US-5.2 | 2 | **2** | · | · | · | · | · |
 | 🟢 US-5.3 | 1 | **1** | · | · | · | · | · |
 | 🟢 US-6.1 | 6 | **6** | · | · | · | · | · |
 | 🟢 US-6.2 | 2 | **2** | · | · | · | · | · |
@@ -180,6 +180,7 @@ fail the build, and it is outstanding work — never a settled decision.
 | US-5.1 | `AC-5.1.2` | Note labels meet WCAG AA contrast on every role color | P-401 | T510 (1/1 done) | T501 (1/1 done) | `styles.test.js` | 🟢 OK |
 | US-5.1 | `AC-5.1.3` 🖵 | Chord tones are marked by ring and size, never by a color swap | P-401 | T510 (1/1 done) | T501 (1/1 done) | `styles.test.js` | 🟢 OK |
 | US-5.2 | `AC-5.2.1` 🖵 | Wide viewports get compact controls and a fretboard-first layout | P-402 | T511 (1/1 done) | T502 (1/1 done) | `styles.test.js` | 🟢 OK |
+| US-5.2 | `AC-5.2.2` 🖵 | Short viewports get compact controls and a fretboard-first layout | P-403 | T523 (1/1 done) | T522 (1/1 done) | `styles.test.js` | 🟢 OK |
 | US-5.3 | `AC-5.3.1` 🖵 | Chord picker dropdowns have a bounded width | P-402 | T511 (1/1 done) | T502 (1/1 done) | `styles.test.js` | 🟢 OK |
 | US-6.1 | `AC-6.1.1/1` | Degree ii of C Ionian yields a minor quality. | P-501 | T610 (1/1 done) | T601 (1/1 done) | `theory.test.js` | 🟢 OK |
 | US-6.1 | `AC-6.1.1/2` | Degree vii of C Ionian yields a diminished quality. | P-501 | T610 (1/1 done) | T601 (1/1 done) | `theory.test.js` | 🟢 OK |
