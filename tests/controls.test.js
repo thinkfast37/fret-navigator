@@ -784,3 +784,121 @@ describe("initInstrumentControls (feature 007, FR-501/FR-502/FR-506)", () => {
   });
 
 });
+
+// ---- Feature 010: the Show extensions toggle (T1002, P-902) ----
+
+describe("Show extensions toggle (feature 010)", () => {
+  const viewButton = (view) => document.querySelector(`.view-mode-buttons button[data-view="${view}"]`);
+  const toggleButtons = () => [...document.querySelectorAll(".show-extensions-buttons button")];
+  function dMajorInD() {
+    document.querySelector('.root-buttons button[data-root="D"]').click();
+    const scaleSelect = document.getElementById("scale-select");
+    scaleSelect.value = "ionian";
+    fire(scaleSelect, "change");
+    const rootSelect = document.getElementById("chord-root-select");
+    rootSelect.value = "0";
+    fire(rootSelect, "change");
+    const qualitySelect = document.getElementById("chord-quality-select");
+    qualitySelect.value = "major";
+    fire(qualitySelect, "change");
+  }
+
+  test("AC-10.2.3 — Show extensions starts on", () => {
+    localStorage.removeItem("fret-navigator-settings");
+    state.load(); // a first visit: no saved settings
+    viewButton("chord").click();
+    assert.deepEqual(toggleButtons().map((b) => [b.textContent, b.getAttribute("aria-pressed")]), [["On", "true"], ["Off", "false"]]);
+    assert.ok(document.querySelectorAll(".note.is-extension").length > 0, "and the board shows extension markers");
+    viewButton("scale").click();
+  });
+
+  test("AC-10.2.1 — A Show extensions toggle appears with the chord controls in Chord view", () => {
+    dMajorInD();
+    viewButton("scale").click();
+    assert.equal(toggleButtons().length, 0, "not shown in Scale view");
+
+    viewButton("chord").click();
+    const group = document.querySelector("#chord-info .show-extensions-buttons");
+    assert.ok(group, "shown with the chord controls");
+    assert.equal(group.getAttribute("aria-label"), "Show extensions");
+    assert.match(document.getElementById("show-extensions-controls").textContent, /Show extensions/);
+    assert.deepEqual(toggleButtons().map((b) => b.textContent), ["On", "Off"]);
+    assert.deepEqual(toggleButtons().map((b) => b.getAttribute("aria-pressed")), ["true", "false"], "the current choice is pressed");
+
+    viewButton("scale").click();
+    assert.equal(toggleButtons().length, 0);
+  });
+
+  test("AC-10.2.2 — Turning extensions off restores the faint unlabelled dots", () => {
+    dMajorInD();
+    viewButton("chord").click();
+    const count = (selector) => document.querySelectorAll(selector).length;
+    const ghosts = count(".note.is-ghost");
+    const chordTones = count(".note.is-chord-tone");
+    const hidden = count(".note.chord-hidden");
+    assert.ok(ghosts > 0);
+    assert.equal(count(".note.is-extension"), ghosts, "every scale note outside the chord is an extension");
+
+    toggleButtons()[1].click(); // Off
+    assert.equal(state.getState().showExtensions, false);
+    assert.deepEqual(toggleButtons().map((b) => b.getAttribute("aria-pressed")), ["false", "true"]);
+    assert.equal(count(".note.is-extension"), 0);
+    assert.equal(count(".note.is-ghost"), ghosts, "the same positions are ghost dots");
+    for (const el of document.querySelectorAll(".note.is-ghost")) assert.equal(el.querySelector(".note-label").textContent, "");
+    assert.equal(count(".note.is-chord-tone"), chordTones, "chord tones unchanged");
+    assert.equal(count(".note.chord-hidden"), hidden, "hidden notes unchanged");
+
+    toggleButtons()[0].click(); // On
+    assert.equal(state.getState().showExtensions, true);
+    assert.equal(count(".note.is-extension"), ghosts, "the extension markers return");
+    viewButton("scale").click();
+  });
+
+  const v5 = () => ({
+    schemaVersion: 5,
+    instrument: "guitar",
+    tunings: {
+      guitar: { presetId: "standard", customOpenPitchClasses: null, customOpenOctaves: null },
+      ukulele: { presetId: "uke-standard", customOpenPitchClasses: null, customOpenOctaves: null },
+    },
+    root: "A",
+    accidentalPreference: "sharp",
+    scaleId: "dorian",
+    chordRootOffset: 5,
+    chordQualityId: "major",
+    viewMode: "scale",
+    labelMode: "notes",
+    capoFret: 0,
+    capoLabelMode: "absolute",
+    fretRange: { lowerBound: 0, upperBound: 24 },
+    keyCount: 88,
+    keyHue: true,
+  });
+  const pcsOf = (selector) =>
+    [...new Set([...document.querySelectorAll(selector)].map((el) => Number(el.dataset.pitchClassSemitone)))].sort((a, b) => a - b);
+
+  test("AC-10.3.2 — Settings saved before this feature load unchanged with extensions on: on screen", () => {
+    localStorage.setItem("fret-navigator-settings", JSON.stringify(v5()));
+    state.load();
+    viewButton("chord").click(); // re-renders the controls and the board from the loaded settings
+    assert.deepEqual(toggleButtons().map((b) => b.getAttribute("aria-pressed")), ["true", "false"], "On");
+    // The earlier settings are what is drawn: D major (IV) in A Dorian.
+    assert.equal(document.getElementById("chord-root-select").value, "5");
+    assert.deepEqual(pcsOf(".note.is-chord-tone"), [2, 6, 9], "D, F# and A");
+    assert.deepEqual(pcsOf(".note.is-extension"), [0, 4, 7, 11], "C, E, G and B — the rest of A Dorian");
+    viewButton("scale").click();
+  });
+
+  test("AC-10.3.3 — A saved Show extensions value that is neither on nor off falls back safely: on screen", () => {
+    localStorage.setItem("fret-navigator-settings", JSON.stringify({ ...v5(), schemaVersion: 6, showExtensions: "on" }));
+    state.load();
+    viewButton("chord").click();
+    assert.deepEqual(toggleButtons().map((b) => b.getAttribute("aria-pressed")), ["true", "false"], "the default, On");
+    assert.equal(state.getState().root, "C", "the defaults, as for any corrupt setting");
+    assert.deepEqual(pcsOf(".note.is-chord-tone"), [0, 4, 7], "C major in C Ionian");
+    assert.deepEqual(pcsOf(".note.is-extension"), [2, 5, 9, 11]);
+    viewButton("scale").click();
+    localStorage.removeItem("fret-navigator-settings");
+    state.load();
+  });
+});

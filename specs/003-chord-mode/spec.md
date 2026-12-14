@@ -109,8 +109,12 @@ chromatic positions show nothing.
 
 - **AC-3.2.3** — Chord view ghosts the remaining scale tones
 
-  **Given** Chord view is active, **When** the fretboard renders, **Then** scale-member
-  positions that are not chord tones render as faint, unlabelled ghost dots.
+  **Given** Chord view is active and Show extensions is off, **When** the fretboard
+  renders, **Then** scale-member positions that are not chord tones render as faint,
+  unlabelled ghost dots. *(Revised 2026-12-14: "and Show extensions is off" added.
+  Feature 010 adds a Show extensions toggle, on by default; with it on these same
+  positions are drawn as labelled gray extension markers instead — AC-10.1.1. With it off
+  this criterion holds unchanged.)*
 
 - **AC-3.2.4** — Chord view hides non-scale non-chord notes
 

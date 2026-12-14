@@ -13,15 +13,15 @@
   marked with what is true right now.
 -->
 
-**Feature**: specs/001-fretboard-visualizer/spec.md, specs/002-default-root-scale/spec.md, specs/003-chord-mode/spec.md, specs/004-play-chord/spec.md, specs/005-display-overhaul/spec.md, specs/006-key-aware-chords/spec.md, specs/007-instrument-ukulele/spec.md, specs/008-instrument-piano/spec.md, specs/009-piano-key-hue/spec.md
-**Criteria**: 157 across 34 User Stories
+**Feature**: specs/001-fretboard-visualizer/spec.md, specs/002-default-root-scale/spec.md, specs/003-chord-mode/spec.md, specs/004-play-chord/spec.md, specs/005-display-overhaul/spec.md, specs/006-key-aware-chords/spec.md, specs/007-instrument-ukulele/spec.md, specs/008-instrument-piano/spec.md, specs/009-piano-key-hue/spec.md, specs/010-chord-extensions/spec.md
+**Criteria**: 170 across 37 User Stories
 
-**Coverage**: 106 of 157 criteria proven (67.5%)
+**Coverage**: 119 of 170 criteria proven (70.0%)
 
 | | Criteria | Share |
 |---|---|---|
-| 🟢 Proven | 106 | 67.5% |
-| 🔴 Gap — CRITICAL | 51 | 32.5% |
+| 🟢 Proven | 119 | 70.0% |
+| 🔴 Gap — CRITICAL | 51 | 30.0% |
 
 A row is one *criterion*: an Acceptance Criterion that asserts one thing, or one Case of
 an AC that asserts several. 🖵 marks a criterion that describes something a person sees or
@@ -90,6 +90,9 @@ fail the build, and it is outstanding work — never a settled decision.
 | 🟢 US-9.1 | 6 | **6** | · | · | · | · | · |
 | 🟢 US-9.2 | 3 | **3** | · | · | · | · | · |
 | 🟢 US-9.3 | 3 | **3** | · | · | · | · | · |
+| 🟢 US-10.1 | 6 | **6** | · | · | · | · | · |
+| 🟢 US-10.2 | 4 | **4** | · | · | · | · | · |
+| 🟢 US-10.3 | 3 | **3** | · | · | · | · | · |
 
 ## Every criterion
 
@@ -252,3 +255,16 @@ fail the build, and it is outstanding work — never a settled decision.
 | US-9.3 | `AC-9.3.1` | The key colours choice survives a reload | P-803 | T906 (1/1 done) | T903 (1/1 done) | `main-piano.test.js` | 🟢 OK |
 | US-9.3 | `AC-9.3.2` | Settings saved before this feature load unchanged with key colours on | P-803 | T906 (1/1 done) | T903 (1/1 done) | `state.test.js` | 🟢 OK |
 | US-9.3 | `AC-9.3.3` | A saved key colours value that is neither on nor off falls back safely | P-803 | T906 (1/1 done) | T903 (1/1 done) | `state.test.js` | 🟢 OK |
+| US-10.1 | `AC-10.1.1` 🖵 | Scale notes outside the chord become labelled extension markers | P-901 | T1004 (1/1 done) | T1001 (1/1 done) | `fretboard.test.js` | 🟢 OK |
+| US-10.1 | `AC-10.1.2` 🖵 | Only notes of the key become extensions | P-901 | T1004 (1/1 done) | T1001 (1/1 done) | `fretboard.test.js` | 🟢 OK |
+| US-10.1 | `AC-10.1.3` | Extension markers are smaller and gray | P-901 | T1004 (1/1 done) | T1001 (1/1 done) | `styles.test.js` | 🟢 OK |
+| US-10.1 | `AC-10.1.4` 🖵 | Extensions follow the capo highlight root in Relative mode | P-901 | T1004 (1/1 done) | T1001 (1/1 done) | `fretboard.test.js` | 🟢 OK |
+| US-10.1 | `AC-10.1.5` | Extension markers stay playable and are announced as extensions | P-901 | T1004 (1/1 done) | T1001 (1/1 done) | `fretboard.test.js` | 🟢 OK |
+| US-10.1 | `AC-10.1.6` 🖵 | The piano shows extensions on its keys | P-901 | T1004 (1/1 done) | T1001 (1/1 done) | `piano.test.js` | 🟢 OK |
+| US-10.2 | `AC-10.2.1` 🖵 | A Show extensions toggle appears with the chord controls in Chord view | P-902 | T1005 (1/1 done) | T1002 (1/1 done) | `controls.test.js` | 🟢 OK |
+| US-10.2 | `AC-10.2.2` 🖵 | Turning extensions off restores the faint unlabelled dots | P-902 | T1005 (1/1 done) | T1002 (1/1 done) | `controls.test.js`, `fretboard.test.js` | 🟢 OK |
+| US-10.2 | `AC-10.2.3` 🖵 | Show extensions starts on | P-902 | T1005 (1/1 done) | T1002 (1/1 done) | `controls.test.js`, `state.test.js` | 🟢 OK |
+| US-10.2 | `AC-10.2.4` 🖵 | Scale view is unchanged by the Show extensions choice | P-902 | T1005 (1/1 done) | T1002 (1/1 done) | `fretboard.test.js` | 🟢 OK |
+| US-10.3 | `AC-10.3.1` 🖵 | The Show extensions choice survives a reload | P-903 | T1006 (1/1 done) | T1003 (1/1 done) | `main-piano.test.js` | 🟢 OK |
+| US-10.3 | `AC-10.3.2` 🖵 | Settings saved before this feature load unchanged with extensions on | P-903 | T1006 (1/1 done) | T1003 (1/1 done) | `controls.test.js`, `state.test.js` | 🟢 OK |
+| US-10.3 | `AC-10.3.3` 🖵 | A saved Show extensions value that is neither on nor off falls back safely | P-903 | T1006 (1/1 done) | T1003 (1/1 done) | `controls.test.js`, `state.test.js` | 🟢 OK |

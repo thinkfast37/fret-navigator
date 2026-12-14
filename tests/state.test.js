@@ -218,7 +218,7 @@ describe("save/load persistence", () => {
 
     const raw = localStorage.getItem("fret-navigator-settings");
     const parsed = JSON.parse(raw);
-    assert.equal(parsed.schemaVersion, 5);
+    assert.equal(parsed.schemaVersion, 6);
     assert.equal(parsed.root, "A");
 
     const restored = state.load();
@@ -317,9 +317,9 @@ describe("save/load persistence", () => {
     assert.equal(restored.chordRootOffset, 0);
     assert.equal(restored.chordQualityId, "minor"); // aeolian tonic triad
     assert.equal(restored.viewMode, "scale");
-    // Re-saved payload is the current schemaVersion (4 since feature 008)
+    // Re-saved payload is the current schemaVersion (6 since feature 010)
     state.save();
-    assert.equal(JSON.parse(localStorage.getItem("fret-navigator-settings")).schemaVersion, 5);
+    assert.equal(JSON.parse(localStorage.getItem("fret-navigator-settings")).schemaVersion, 6);
   });
 
   test("AC-3.1.6 — Saved settings from the previous focal-point system load cleanly: v2 validation rejects junk chord fields", () => {
@@ -615,7 +615,7 @@ describe("piano mode state (feature 008)", () => {
     assert.equal(fromV2.keyCount, 88);
     assert.equal(fromV2.tunings.guitar.presetId, "dadgad");
     state.save();
-    assert.equal(JSON.parse(localStorage.getItem("fret-navigator-settings")).schemaVersion, 5);
+    assert.equal(JSON.parse(localStorage.getItem("fret-navigator-settings")).schemaVersion, 6);
   });
 
   test("AC-8.5.3 — Saved settings with an impossible key count fall back safely", () => {
@@ -678,7 +678,7 @@ describe("piano key colours state (feature 009)", () => {
       assert.deepEqual(restored[field], value, `${field} survives`);
     }
     state.save();
-    assert.equal(JSON.parse(localStorage.getItem("fret-navigator-settings")).schemaVersion, 5);
+    assert.equal(JSON.parse(localStorage.getItem("fret-navigator-settings")).schemaVersion, 6);
 
     // A v3 payload walks the whole chain: 88 keys and key colours on.
     const { keyCount, ...v3 } = saved;
@@ -699,5 +699,77 @@ describe("piano key colours state (feature 009)", () => {
     // A valid v5 payload loads as saved.
     localStorage.setItem("fret-navigator-settings", JSON.stringify({ ...v4(), schemaVersion: 5, keyHue: false }));
     assert.equal(state.load().keyHue, false);
+  });
+});
+
+describe("chord extensions state (feature 010)", () => {
+  const v5 = () => ({
+    schemaVersion: 5,
+    instrument: "ukulele",
+    tunings: {
+      guitar: { presetId: "dadgad", customOpenPitchClasses: null, customOpenOctaves: null },
+      ukulele: { presetId: "uke-canadian-d", customOpenPitchClasses: null, customOpenOctaves: null },
+    },
+    root: "A",
+    accidentalPreference: "sharp",
+    scaleId: "dorian",
+    chordRootOffset: 5,
+    chordQualityId: "major",
+    viewMode: "chord",
+    labelMode: "intervals",
+    capoFret: 2,
+    capoLabelMode: "relative",
+    fretRange: { lowerBound: 2, upperBound: 14 },
+    keyCount: 49,
+    keyHue: false,
+  });
+
+  test("AC-10.2.3 — Show extensions starts on: the default and the setter", () => {
+    localStorage.removeItem("fret-navigator-settings");
+    assert.equal(state.load().showExtensions, true);
+    state.setShowExtensions(false);
+    assert.equal(state.getState().showExtensions, false);
+    state.setShowExtensions("off"); // not a choice the toggle offers
+    assert.equal(state.getState().showExtensions, false, "only true or false is accepted");
+    assert.equal(JSON.parse(localStorage.getItem("fret-navigator-settings")).showExtensions, false, "saved");
+    state.setShowExtensions(true);
+  });
+
+  test("AC-10.3.2 — Settings saved before this feature load unchanged with extensions on", () => {
+    const saved = v5();
+    localStorage.setItem("fret-navigator-settings", JSON.stringify(saved));
+    const restored = state.load();
+    assert.equal(restored.showExtensions, true);
+    const { schemaVersion, ...rest } = saved;
+    for (const [field, value] of Object.entries(rest)) {
+      assert.deepEqual(restored[field], value, `${field} survives`);
+    }
+    state.save();
+    assert.equal(JSON.parse(localStorage.getItem("fret-navigator-settings")).schemaVersion, 6);
+
+    // A v3 payload walks the whole chain: 88 keys, key colours on, extensions on.
+    const { keyCount, keyHue, ...v3 } = saved;
+    localStorage.setItem("fret-navigator-settings", JSON.stringify({ ...v3, schemaVersion: 3 }));
+    const fromV3 = state.load();
+    assert.equal(fromV3.keyCount, 88);
+    assert.equal(fromV3.keyHue, true);
+    assert.equal(fromV3.showExtensions, true);
+    assert.equal(fromV3.scaleId, "dorian");
+  });
+
+  test("AC-10.3.3 — A saved Show extensions value that is neither on nor off falls back safely", () => {
+    for (const showExtensions of ["on", 1, null, undefined]) {
+      localStorage.setItem("fret-navigator-settings", JSON.stringify({ ...v5(), schemaVersion: 6, showExtensions }));
+      const restored = state.load();
+      assert.equal(restored.showExtensions, true, `${JSON.stringify(showExtensions)} falls back`);
+      assert.equal(restored.instrument, "guitar", "to the defaults, as for any corrupt setting");
+    }
+    // A valid v6 payload loads as saved.
+    localStorage.setItem("fret-navigator-settings", JSON.stringify({ ...v5(), schemaVersion: 6, showExtensions: false }));
+    const restored = state.load();
+    assert.equal(restored.showExtensions, false);
+    assert.equal(restored.instrument, "ukulele");
+    localStorage.removeItem("fret-navigator-settings");
+    state.load();
   });
 });

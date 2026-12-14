@@ -196,7 +196,7 @@ export function render(appState, { describe, applyNoteState }) {
     applyKeyHue(key, d, appState.keyHue);
     key.setAttribute(
       "aria-label",
-      `${octaveName(k.midiNote, d.noteName)}${k.midiNote === MIDDLE_C_MIDI ? ", middle C" : ""}${d.label !== d.noteName ? ` (${d.label})` : ""}${d.isRoot ? ", root" : ""}${d.isChordTone ? ", chord tone" : d.isDiatonic ? ", in scale" : ""}`
+      `${octaveName(k.midiNote, d.noteName)}${k.midiNote === MIDDLE_C_MIDI ? ", middle C" : ""}${d.label !== d.noteName ? ` (${d.label})` : ""}${d.isRoot ? ", root" : ""}${d.isChordTone ? ", chord tone" : d.isExtension ? ", extension" : d.isDiatonic ? ", in scale" : ""}`
     );
   }
 }

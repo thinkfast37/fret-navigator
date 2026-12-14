@@ -341,11 +341,16 @@ function describePitchClass(ctx, pitchClassSemitone, nameSemitone = pitchClassSe
     label = theory.getIntervalLabel(semitoneFromRoot);
   }
 
+  // Feature 010 (FR-801, R-1001): an extension is a ghost that is shown — the same
+  // membership, drawn as a labelled gray marker when Show extensions is on.
+  const isGhost = isChordView && !isChordTone && isDiatonic;
+
   return {
     isRoot,
     isDiatonic,
     isChordTone,
-    isGhost: isChordView && !isChordTone && isDiatonic,
+    isGhost,
+    isExtension: isGhost && state.showExtensions === true,
     isChordHidden: isChordView && !isChordTone && !isDiatonic,
     roleId: isDiatonic ? theory.getDegreeRole(semitoneFromRoot).colorRoleId : null,
     noteName,
@@ -359,12 +364,14 @@ function applyNoteState(g, text, d) {
   g.classList.toggle("is-diatonic", d.isDiatonic);
   g.classList.toggle("is-chord-tone", d.isChordTone);
   g.classList.toggle("is-ghost", d.isGhost);
+  g.classList.toggle("is-extension", d.isExtension);
   g.classList.toggle("chord-hidden", d.isChordHidden);
   for (const roleId of ALL_ROLE_IDS) g.classList.remove(`role-${roleId}`);
   if (d.roleId) g.classList.add(`role-${d.roleId}`);
-  // Ghosts render as unlabelled faint dots (AC-3.2.3); the missing label
-  // doubles as their non-color distinguisher (FR-111).
-  text.textContent = d.isGhost ? "" : d.label;
+  // Plain ghosts render as unlabelled faint dots (AC-3.2.3); the missing label
+  // doubles as their non-color distinguisher (FR-111). An extension keeps the
+  // label its label setting gives it (AC-10.1.1).
+  text.textContent = d.isGhost && !d.isExtension ? "" : d.label;
 }
 
 function updateNotes(state, layout) {
@@ -409,7 +416,7 @@ function updateNotes(state, layout) {
 
       g.setAttribute(
         "aria-label",
-        `${d.label}${d.isRoot ? ", root" : ""}${d.isChordTone ? ", chord tone" : d.isDiatonic ? ", in scale" : ""}${isPlayable ? "" : ", muted"}, fret ${f === 0 ? "open" : f}, string ${s + 1}`
+        `${d.label}${d.isRoot ? ", root" : ""}${d.isChordTone ? ", chord tone" : d.isExtension ? ", extension" : d.isDiatonic ? ", in scale" : ""}${isPlayable ? "" : ", muted"}, fret ${f === 0 ? "open" : f}, string ${s + 1}`
       );
       g.dataset.midiNote = midiNote;
       g.dataset.pitchClassSemitone = pitchClassSemitone;

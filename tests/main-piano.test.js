@@ -152,4 +152,20 @@ describe("main.js bootstrap: piano mode (feature 008)", () => {
     assert.deepEqual(buttons.map((b) => b.getAttribute("aria-pressed")), ["false", "true"], "reopens with Off pressed");
     assert.equal(document.querySelectorAll(".piano-key[data-hue]").length, 0, "and plain keys");
   });
+
+  test("AC-10.3.1 — The Show extensions choice survives a reload", async () => {
+    document.querySelector('.view-mode-buttons button[data-view="chord"]').click();
+    assert.ok(document.querySelectorAll(".note.is-extension").length > 0, "on to begin with");
+    document.querySelectorAll(".show-extensions-buttons button")[1].click(); // Off
+    assert.equal(JSON.parse(localStorage.getItem("fret-navigator-settings")).showExtensions, false, "saved");
+
+    // The reload: a fresh bootstrap over the same saved settings.
+    document.getElementById("chord-info").textContent = "";
+    await import("../src/js/main.js?reload-extensions");
+    const buttons = [...document.querySelectorAll(".show-extensions-buttons button")];
+    assert.ok(buttons.length >= 2, "Chord view reopens with the toggle");
+    assert.deepEqual(buttons.slice(0, 2).map((b) => b.getAttribute("aria-pressed")), ["false", "true"], "reopens with Off pressed");
+    assert.equal(document.querySelectorAll(".note.is-extension").length, 0, "and plain ghost dots");
+    assert.ok(document.querySelectorAll(".note.is-ghost").length > 0);
+  });
 });

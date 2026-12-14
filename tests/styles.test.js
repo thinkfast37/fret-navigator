@@ -315,3 +315,60 @@ describe("piano key colours (feature 009, R-901)", () => {
     }
   });
 });
+
+// ---- Feature 010: chord extension markers (T1001, P-901) ----
+
+describe("chord extension markers (feature 010, R-1002)", () => {
+  const token = (name) => {
+    const m = rootBlock().match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6});`));
+    assert.ok(m, `expected --${name} as a hex colour in :root`);
+    return m[1];
+  };
+  const rule = (selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const m = css.match(new RegExp(`(?:^|\\})\\s*(?:/\\*[\\s\\S]*?\\*/\\s*)?${escaped}\\s*\\{([^}]*)\\}`));
+    assert.ok(m, `expected a rule for ${selector}`);
+    return m[1];
+  };
+  const radius = (selector) => {
+    const m = rule(selector).match(/\br:\s*([\d.]+);/);
+    assert.ok(m, `expected an r in ${selector}`);
+    return Number(m[1]);
+  };
+
+  test("AC-10.1.3 — Extension markers are smaller and gray", () => {
+    const fill = token("color-extension-fill");
+    const border = token("color-extension-border");
+    const text = token("color-extension-text");
+
+    // Three distinct grays: each has (near-)equal channels.
+    assert.equal(new Set([fill, border, text]).size, 3);
+    for (const hex of [fill, border, text]) {
+      const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      assert.ok(Math.max(...channels) - Math.min(...channels) <= 16, `${hex} is a gray`);
+    }
+    // Dark fill, lighter border, light text; the label is readable on the fill.
+    assert.ok(relativeLuminance(fill) < relativeLuminance(border) && relativeLuminance(border) < relativeLuminance(text));
+    assert.ok(relativeLuminance(fill) < 0.05, "the fill is dark");
+    assert.ok(contrastRatio(text, fill) >= 4.5, `label contrast ${contrastRatio(text, fill).toFixed(2)}`);
+
+    // The marker and label take the tokens, at full opacity (a ghost dot is 0.22).
+    const marker = rule(".note.is-ghost.is-extension .note-marker");
+    assert.match(marker, /fill:\s*var\(--color-extension-fill\);/);
+    assert.match(marker, /stroke:\s*var\(--color-extension-border\);/);
+    assert.match(marker, /opacity:\s*1;/);
+    assert.match(rule(".note.is-ghost.is-extension .note-label"), /fill:\s*var\(--color-extension-text\);/);
+
+    // Smaller than a chord tone, on the fretted boards and on both kinds of key.
+    assert.ok(radius(".note.is-ghost.is-extension .note-marker") < radius(".note.is-chord-tone .note-marker"));
+    assert.ok(radius(".piano-key .note.is-ghost.is-extension .note-marker") < radius(".piano-key-white .note.is-chord-tone .note-marker"));
+    assert.ok(radius(".piano-key-black .note.is-ghost.is-extension .note-marker") < radius(".piano-key-black .note.is-chord-tone .note-marker"));
+    // And bigger than the plain ghost dot it replaces, so its label fits.
+    assert.ok(radius(".note.is-ghost.is-extension .note-marker") > radius(".note.is-ghost .note-marker"));
+
+    // The piano's rules outrank the keys' own ghost rules, which set fill and opacity.
+    const pianoMarker = rule(".piano-key .note.is-ghost.is-extension .note-marker");
+    assert.match(pianoMarker, /fill:\s*var\(--color-extension-fill\);/);
+    assert.match(pianoMarker, /opacity:\s*1;/);
+  });
+});
