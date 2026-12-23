@@ -14,14 +14,14 @@
 -->
 
 **Feature**: specs/001-fretboard-visualizer/spec.md, specs/002-default-root-scale/spec.md, specs/003-chord-mode/spec.md, specs/004-play-chord/spec.md, specs/005-display-overhaul/spec.md, specs/006-key-aware-chords/spec.md, specs/007-instrument-ukulele/spec.md, specs/008-instrument-piano/spec.md, specs/009-piano-key-hue/spec.md, specs/010-chord-extensions/spec.md
-**Criteria**: 170 across 37 User Stories
+**Criteria**: 171 across 37 User Stories
 
-**Coverage**: 119 of 170 criteria proven (70.0%)
+**Coverage**: 121 of 171 criteria proven (70.8%)
 
 | | Criteria | Share |
 |---|---|---|
-| 🟢 Proven | 119 | 70.0% |
-| 🔴 Gap — CRITICAL | 51 | 30.0% |
+| 🟢 Proven | 121 | 70.8% |
+| 🔴 Gap — CRITICAL | 50 | 29.2% |
 
 A row is one *criterion*: an Acceptance Criterion that asserts one thing, or one Case of
 an AC that asserts several. 🖵 marks a criterion that describes something a person sees or
@@ -49,7 +49,7 @@ cannot be talked down when a deadline is close.
 and MEDIUM may be waived — CRITICAL and HIGH are exactly the states that let unbuilt work
 report as complete, so no reason clears them (Constitution Principle IV).
 
-ᵃ marks a gap accepted as pre-existing debt (51 rows). It is reported but does not
+ᵃ marks a gap accepted as pre-existing debt (50 rows). It is reported but does not
 fail the build, and it is outstanding work — never a settled decision.
 
 ## Coverage by User Story
@@ -59,7 +59,7 @@ fail the build, and it is outstanding work — never a settled decision.
 | 🔴 US-1.1 | 5 | 0 | · | 5 | · | · | · |
 | 🔴 US-1.2 | 6 | 0 | · | 6 | · | · | · |
 | 🔴 US-1.3 | 3 | 1 | · | 2 | · | · | · |
-| 🔴 US-1.4 | 4 | 0 | · | 4 | · | · | · |
+| 🔴 US-1.4 | 4 | 1 | · | 3 | · | · | · |
 | 🔴 US-1.5 | 2 | 0 | · | 2 | · | · | · |
 | 🔴 US-1.6 | 5 | 0 | · | 5 | · | · | · |
 | 🔴 US-1.7 | 6 | 0 | · | 6 | · | · | · |
@@ -74,7 +74,7 @@ fail the build, and it is outstanding work — never a settled decision.
 | 🟢 US-5.1 | 3 | **3** | · | · | · | · | · |
 | 🟢 US-5.2 | 2 | **2** | · | · | · | · | · |
 | 🟢 US-5.3 | 1 | **1** | · | · | · | · | · |
-| 🟢 US-6.1 | 6 | **6** | · | · | · | · | · |
+| 🟢 US-6.1 | 7 | **7** | · | · | · | · | · |
 | 🟢 US-6.2 | 2 | **2** | · | · | · | · | · |
 | 🟢 US-6.3 | 3 | **3** | · | · | · | · | · |
 | 🟢 US-6.4 | 3 | **3** | · | · | · | · | · |
@@ -115,7 +115,7 @@ fail the build, and it is outstanding work — never a settled decision.
 | US-1.4 | `AC-1.4.1` 🖵 | Exactly the scale's semitone-offset notes highlighted | P-005 | T059, T060, T061, T062 (4/4 done) | T129 (1/1 done) | **none** | 🔴 **CRITICAL** · NO TEST ᵃ |
 | US-1.4 | `AC-1.4.2` 🖵 | Highlighted set updates immediately with no stale notes | P-005 | T059, T060, T061, T062 (4/4 done) | T129 (1/1 done) | **none** | 🔴 **CRITICAL** · NO TEST ᵃ |
 | US-1.4 | `AC-1.4.3` 🖵 | Degree labels use the exact formula notation | P-005 | T059, T060, T061, T062 (4/4 done) | T129 (1/1 done) | **none** | 🔴 **CRITICAL** · NO TEST ᵃ |
-| US-1.4 | `AC-1.4.4` | All scales and modes selectable, grouped by category | P-005 | T059, T060, T061, T062 (4/4 done) | T129 (1/1 done) | **none** | 🔴 **CRITICAL** · NO TEST ᵃ |
+| US-1.4 | `AC-1.4.4` | All scales and modes selectable, grouped by category | P-005 | T059, T060, T061, T062 (4/4 done) | T129 (1/1 done) | `controls.test.js` | 🟢 OK |
 | US-1.5 | `AC-1.5.1` 🖵 | Diatonic notes colored by degree role, non-diatonic notes uncolored | P-006 | T063, T064, T065, T066, T067, T068, T069, T070 (8/8 done) | T130 (1/1 done) | **none** | 🔴 **CRITICAL** · NO TEST ᵃ |
 | US-1.5 | `AC-1.5.4` 🖵 | Degree labels always relative to the key root | P-006 | T063, T064, T065, T066, T067, T068, T069, T070 (8/8 done) | T130 (1/1 done) | **none** | 🔴 **CRITICAL** · NO TEST ᵃ |
 | US-1.6 | `AC-1.6.1` 🖵 | Base-layer note names always visible | P-007 | T071, T072, T073, T074 (4/4 done) | T131 (1/1 done) | **none** | 🔴 **CRITICAL** · NO TEST ᵃ |
@@ -187,7 +187,8 @@ fail the build, and it is outstanding work — never a settled decision.
 | US-5.3 | `AC-5.3.1` 🖵 | Chord picker dropdowns have a bounded width | P-402 | T511 (1/1 done) | T502 (1/1 done) | `styles.test.js` | 🟢 OK |
 | US-6.1 | `AC-6.1.1/1` | Degree ii of C Ionian yields a minor quality. | P-501 | T610 (1/1 done) | T601 (1/1 done) | `theory.test.js` | 🟢 OK |
 | US-6.1 | `AC-6.1.1/2` | Degree vii of C Ionian yields a diminished quality. | P-501 | T610 (1/1 done) | T601 (1/1 done) | `theory.test.js` | 🟢 OK |
-| US-6.1 | `AC-6.1.1/3` | Every degree of every 7-note scale yields that scale's own triad quality on that degree. | P-501 | T610 (1/1 done) | T601 (1/1 done) | `theory.test.js` | 🟢 OK |
+| US-6.1 | `AC-6.1.1/3` | Every degree of every 7-note scale whose stacked thirds form a major, minor, diminished or augmented triad yields that triad's quality. | P-501 | T610 (1/1 done) | T601 (1/1 done) | `theory.test.js` | 🟢 OK |
+| US-6.1 | `AC-6.1.1/4` | A degree whose stacked thirds form none of those triads takes its closest parallel church mode's triad. | P-501 | T610 (1/1 done) | T601 (1/1 done) | `theory.test.js` | 🟢 OK |
 | US-6.1 | `AC-6.1.2` | A non-diatonic chord root defaults to its borrowed mode's triad | P-501 | T610 (1/1 done) | T601 (1/1 done) | `theory.test.js` | 🟢 OK |
 | US-6.1 | `AC-6.1.3` 🖵 | An explicitly chosen quality survives until the root or key changes | P-502 | T611 (1/1 done) | T602 (1/1 done) | `controls.test.js`, `state.test.js` | 🟢 OK |
 | US-6.1 | `AC-6.1.4` | Non-heptatonic scales keep one predictable default | P-501 | T610 (1/1 done) | T601 (1/1 done) | `theory.test.js` | 🟢 OK |

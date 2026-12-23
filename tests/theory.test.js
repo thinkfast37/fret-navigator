@@ -71,12 +71,46 @@ describe("TUNINGS reference data", () => {
 });
 
 describe("SCALES reference data", () => {
-  test("has all 13 scales/modes with correct category grouping", () => {
-    assert.equal(SCALES.length, 13);
+  // Story 4's tables as revised 2026-12-23 (T148): 29 scales in six groups.
+  test("has all 29 scales/modes with correct category grouping", () => {
+    assert.equal(SCALES.length, 29);
+    assert.equal(new Set(SCALES.map((s) => s.id)).size, 29);
     assert.equal(SCALES.filter((s) => s.category === "Church Modes").length, 7);
-    assert.equal(SCALES.filter((s) => s.category === "Pentatonic").length, 2);
+    assert.equal(SCALES.filter((s) => s.category === "Pentatonic").length, 7);
     assert.equal(SCALES.filter((s) => s.category === "Blues").length, 2);
-    assert.equal(SCALES.filter((s) => s.category === "Other").length, 2);
+    assert.equal(SCALES.filter((s) => s.category === "Other").length, 8);
+    assert.equal(SCALES.filter((s) => s.category === "Symmetric").length, 3);
+    assert.equal(SCALES.filter((s) => s.category === "Bebop").length, 2);
+  });
+
+  test("every degree formula agrees with its semitone offsets", () => {
+    const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+    for (const scale of SCALES) {
+      const derived = scale.degreeFormula.map((token) => {
+        const accidental = token.replace(/[0-9]/g, "");
+        const natural = MAJOR[Number(token.replace(/[^0-9]/g, "")) - 1];
+        return natural + (accidental === "#" ? 1 : accidental === "b" ? -1 : 0);
+      });
+      assert.deepEqual(derived, scale.semitoneOffsets, `${scale.id} formula/offset mismatch`);
+    }
+  });
+
+  test("every scale member of every root spells with its formula's letter and at most a double accidental", () => {
+    for (const root of ROOTS) {
+      for (const scale of SCALES) {
+        const keyContext = { root: root.label, accidentalPreference: root.accidentalPreference, scaleId: scale.id };
+        scale.semitoneOffsets.forEach((offset, i) => {
+          const name = spellPitchClass((root.semitone + offset) % 12, keyContext);
+          const degreeNumber = Number(scale.degreeFormula[i].replace(/[^0-9]/g, ""));
+          const letter = "ABCDEFG"[("ABCDEFG".indexOf(root.label[0]) + degreeNumber - 1) % 7];
+          assert.equal(name[0], letter, `${root.label} ${scale.id} ${scale.degreeFormula[i]}`);
+          assert.ok(name.length <= 3, `${root.label} ${scale.id} spelled ${name}`);
+        });
+      }
+    }
+    // Altered's b4 is a fourth, so it takes the fourth's letter.
+    assert.equal(spellPitchClass(4, { root: "C", accidentalPreference: "sharp", scaleId: "altered" }), "Fb");
+    assert.equal(spellPitchClass(8, { root: "C", accidentalPreference: "sharp", scaleId: "whole-tone" }), "G#");
   });
 
   test("Dorian degree formula and semitone offsets match Story 4 exactly", () => {
@@ -95,12 +129,29 @@ describe("SCALES reference data", () => {
       aeolian: [0, 2, 3, 5, 7, 8, 10],
       locrian: [0, 1, 3, 5, 6, 8, 10],
       "major-pentatonic": [0, 2, 4, 7, 9],
+      "suspended-pentatonic": [0, 2, 5, 7, 10],
+      "blues-minor-pentatonic": [0, 3, 5, 8, 10],
+      "blues-major-pentatonic": [0, 2, 5, 7, 9],
       "minor-pentatonic": [0, 3, 5, 7, 10],
+      hirajoshi: [0, 2, 3, 7, 8],
+      "in-sen": [0, 1, 5, 7, 10],
       "minor-blues": [0, 3, 5, 6, 7, 10],
       "major-blues": [0, 2, 3, 4, 7, 9],
       "harmonic-minor": [0, 2, 3, 5, 7, 8, 11],
       "melodic-minor": [0, 2, 3, 5, 7, 9, 11],
+      "harmonic-major": [0, 2, 4, 5, 7, 8, 11],
+      "phrygian-dominant": [0, 1, 4, 5, 7, 8, 10],
+      "lydian-dominant": [0, 2, 4, 6, 7, 9, 10],
+      altered: [0, 1, 3, 4, 6, 8, 10],
+      "double-harmonic": [0, 1, 4, 5, 7, 8, 11],
+      "hungarian-minor": [0, 2, 3, 6, 7, 8, 11],
+      "whole-tone": [0, 2, 4, 6, 8, 10],
+      "diminished-whole-half": [0, 2, 3, 5, 6, 8, 9, 11],
+      "diminished-half-whole": [0, 1, 3, 4, 6, 7, 9, 10],
+      "bebop-dominant": [0, 2, 4, 5, 7, 9, 10, 11],
+      "bebop-major": [0, 2, 4, 5, 7, 8, 9, 11],
     };
+    assert.equal(Object.keys(expected).length, SCALES.length);
     for (const [id, offsets] of Object.entries(expected)) {
       const scale = SCALES.find((s) => s.id === id);
       assert.ok(scale, `missing scale ${id}`);
@@ -609,6 +660,14 @@ describe("getChordRootOptions (feature 003)", () => {
       ["i", "ii°", "bIII", "iv", "v", "bVI", "bVII"]
     );
 
+    // A degree with no triad of the four kinds stays upper-case and unmarked
+    // (revised 2026-12-23, T148): V and VII of Double Harmonic.
+    const doubleHarmonic = getChordRootOptions({ root: "C", accidentalPreference: "sharp", scaleId: "double-harmonic" });
+    assert.deepEqual(
+      doubleHarmonic.filter((o) => o.inScale).map((o) => o.degreeLabel),
+      ["I", "bII", "iii", "iv", "V", "bVI+", "VII"]
+    );
+
     const lydian = getChordRootOptions({ root: "F", accidentalPreference: "flat", scaleId: "lydian" });
     assert.deepEqual(
       lydian.filter((o) => o.inScale).map((o) => o.degreeLabel),
@@ -745,15 +804,24 @@ describe("getDefaultChordQualityForRoot (feature 006)", () => {
     assert.equal(getDefaultChordQualityForRoot(11, "ionian"), "dim");
   });
 
-  test("AC-6.1.1/3 — Every degree of every 7-note scale yields that scale's own triad quality on that degree.", () => {
+  // Renamed and narrowed to the Case as revised 2026-12-23 (feature 001 T148):
+  // Double Harmonic and Hungarian Minor have degrees with no such triad, and
+  // those are AC-6.1.1/4's. Every degree that does stack one is still checked.
+  test("AC-6.1.1/3 — Every degree of every 7-note scale whose stacked thirds form a major, minor, diminished or augmented triad yields that triad's quality.", () => {
     const TRIAD_IDS = { major: "major", minor: "minor", diminished: "dim", augmented: "aug" };
     const heptatonic = SCALES.filter((s) => s.semitoneOffsets.length === 7);
-    assert.ok(heptatonic.length >= 9, "expected the church modes plus harmonic/melodic minor");
+    assert.equal(heptatonic.length, 15, "the church modes plus the eight under Other");
 
+    let untriadic = 0;
     for (const scale of heptatonic) {
       for (const offset of scale.semitoneOffsets) {
         // The scale's own stacked-thirds triad on this degree is the answer.
-        const expected = TRIAD_IDS[getTriadQuality(computeDefaultTriad(offset, 0, scale.id))];
+        const quality = getTriadQuality(computeDefaultTriad(offset, 0, scale.id));
+        if (quality === null) {
+          untriadic++;
+          continue;
+        }
+        const expected = TRIAD_IDS[quality];
         assert.equal(
           getDefaultChordQualityForRoot(offset, scale.id),
           expected,
@@ -761,6 +829,22 @@ describe("getDefaultChordQualityForRoot (feature 006)", () => {
         );
       }
     }
+    // Only the four degrees AC-6.1.1/4 names were left to it.
+    assert.equal(untriadic, 4);
+  });
+
+  test("AC-6.1.1/4 — A degree whose stacked thirds form none of those triads takes its closest parallel church mode's triad.", () => {
+    // V of C Double Harmonic stacks G-B-Db and vii stacks B-Db-F; ii and #iv
+    // of Hungarian Minor are the same two shapes.
+    for (const [scaleId, offset] of [["double-harmonic", 7], ["double-harmonic", 11], ["hungarian-minor", 2], ["hungarian-minor", 6]]) {
+      assert.equal(getTriadQuality(computeDefaultTriad(offset, 0, scaleId)), null, `${scaleId} +${offset}`);
+    }
+    // G is V of Ionian (major) and B its vii (diminished): the church modes
+    // closest to Double Harmonic that hold those roots.
+    assert.equal(getDefaultChordQualityForRoot(7, "double-harmonic"), "major");
+    assert.equal(getDefaultChordQualityForRoot(11, "double-harmonic"), "dim");
+    assert.equal(getDefaultChordQualityForRoot(2, "hungarian-minor"), "major");
+    assert.equal(getDefaultChordQualityForRoot(6, "hungarian-minor"), "dim");
   });
 
   test("AC-6.1.2 — A non-diatonic chord root defaults to its borrowed mode's triad", () => {

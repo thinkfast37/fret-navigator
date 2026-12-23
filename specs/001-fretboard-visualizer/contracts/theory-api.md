@@ -10,7 +10,7 @@ arguments.
 
 - `TUNINGS: Tuning[]` — all named tunings (Standard + D/G/C-Family, per data-model.md), grouped by
   `group`.
-- `SCALES: Scale[]` — all 13 scales/modes from the Story 4 tables, grouped by `category`.
+- `SCALES: Scale[]` — all 29 scales/modes (13 until 2026-12-23, T148) from the Story 4 tables, grouped by `category`.
 - `DEGREE_ROLES: ChromaticDegreeRole[]` — the 12 chromatic scale-degree roles.
 - `ROOTS: Root[]` *(added UAT round 1 section C3)* — all 12 canonical chromatic roots, in display
   order (A, Ab, B, Bb, C, D, Db, E, Eb, F, F#, G), each with its `semitone` and fixed

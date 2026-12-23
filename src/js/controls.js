@@ -354,7 +354,7 @@ function syncRootButtons() {
   }
 }
 
-const SCALE_CATEGORY_ORDER = ["Church Modes", "Pentatonic", "Blues", "Other"];
+const SCALE_CATEGORY_ORDER = ["Church Modes", "Pentatonic", "Blues", "Other", "Symmetric", "Bebop"];
 
 // Implements Story 4, FR-010: scale/mode selector grouped by category
 export function initScaleControls() {

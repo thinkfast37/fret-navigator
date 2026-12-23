@@ -47,12 +47,18 @@ reads Minor and the summary reads "Dm: D, F, A" with no further input.
   **Given** a 7-note scale and root are selected, **When** a chord root that is a degree
   of that scale is chosen, **Then** the chord quality becomes the triad quality the scale
   itself stacks on that degree (major, minor, diminished or augmented), with no further
-  input.
+  input. A degree whose stacked thirds form none of those four triads takes the triad it
+  carries in the closest parallel church mode containing it, as a non-diatonic root does
+  (AC-6.1.2). *(Revised 2026-12-23, feature 001 T148: Double Harmonic and Hungarian
+  Minor joined the catalogue, and each has two degrees — V and vii, ii and #iv — whose
+  stacked thirds are not a triad of the four kinds; before them every degree of every
+  7-note scale had one.)*
 
   - **Cases**:
     - **AC-6.1.1/1** — Degree ii of C Ionian yields a minor quality.
     - **AC-6.1.1/2** — Degree vii of C Ionian yields a diminished quality.
-    - **AC-6.1.1/3** — Every degree of every 7-note scale yields that scale's own triad quality on that degree.
+    - **AC-6.1.1/3** — Every degree of every 7-note scale whose stacked thirds form a major, minor, diminished or augmented triad yields that triad's quality.
+    - **AC-6.1.1/4** — A degree whose stacked thirds form none of those triads takes its closest parallel church mode's triad.
 
 - **AC-6.1.2** — A non-diatonic chord root defaults to its borrowed mode's triad
 
