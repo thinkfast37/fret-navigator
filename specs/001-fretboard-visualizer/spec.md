@@ -213,7 +213,12 @@ are given for unambiguous implementation.
 | Scale | Degree Formula | Semitones from root |
 |---|---|---|
 | Major Pentatonic | 1 2 3 5 6 | 0, 2, 4, 7, 9 |
+| Suspended Pentatonic | 1 2 4 5 b7 | 0, 2, 5, 7, 10 |
+| Blues Minor Pentatonic | 1 b3 4 b6 b7 | 0, 3, 5, 8, 10 |
+| Blues Major Pentatonic | 1 2 4 5 6 | 0, 2, 5, 7, 9 |
 | Minor Pentatonic | 1 b3 4 5 b7 | 0, 3, 5, 7, 10 |
+| Hirajoshi | 1 2 b3 5 b6 | 0, 2, 3, 7, 8 |
+| In Sen | 1 b2 4 5 b7 | 0, 1, 5, 7, 10 |
 
 #### Blues Scales
 
@@ -228,6 +233,33 @@ are given for unambiguous implementation.
 |---|---|---|
 | Harmonic Minor | 1 2 b3 4 5 b6 7 | 0, 2, 3, 5, 7, 8, 11 |
 | Melodic Minor (ascending/jazz) | 1 2 b3 4 5 6 7 | 0, 2, 3, 5, 7, 9, 11 |
+| Harmonic Major | 1 2 3 4 5 b6 7 | 0, 2, 4, 5, 7, 8, 11 |
+| Phrygian Dominant | 1 b2 3 4 5 b6 b7 | 0, 1, 4, 5, 7, 8, 10 |
+| Lydian Dominant | 1 2 3 #4 5 6 b7 | 0, 2, 4, 6, 7, 9, 10 |
+| Altered (Super Locrian) | 1 b2 b3 b4 b5 b6 b7 | 0, 1, 3, 4, 6, 8, 10 |
+| Double Harmonic | 1 b2 3 4 5 b6 7 | 0, 1, 4, 5, 7, 8, 11 |
+| Hungarian Minor | 1 2 b3 #4 5 b6 7 | 0, 2, 3, 6, 7, 8, 11 |
+
+#### Symmetric Scales
+
+| Scale | Degree Formula | Semitones from root |
+|---|---|---|
+| Whole Tone | 1 2 3 #4 #5 b7 | 0, 2, 4, 6, 8, 10 |
+| Diminished (Whole-Half) | 1 2 b3 4 b5 b6 6 7 | 0, 2, 3, 5, 6, 8, 9, 11 |
+| Diminished (Half-Whole) | 1 b2 b3 3 #4 5 6 b7 | 0, 1, 3, 4, 6, 7, 9, 10 |
+
+#### Bebop Scales
+
+| Scale | Degree Formula | Semitones from root |
+|---|---|---|
+| Bebop Dominant | 1 2 3 4 5 6 b7 7 | 0, 2, 4, 5, 7, 9, 10, 11 |
+| Bebop Major | 1 2 3 4 5 #5 6 7 | 0, 2, 4, 5, 7, 8, 9, 11 |
+
+*(Revised 2026-12-23 at the maintainer's request (T148): the catalogue grows from 13
+scales to 29 — the three pentatonic modes rhythm-master already carried (Suspended,
+Blues Minor, Blues Major), plus Hirajoshi, In Sen, six seven-note scales under Other,
+and the new Symmetric and Bebop groups. rhythm-master takes the same list, so the two
+tools still agree on names and formulas.)*
 
 This table is the single source of truth for scale/mode data — implementation
 must reference it directly rather than deriving formulas independently at
@@ -260,7 +292,9 @@ different layers, per our music-theory-correctness principle.
 
   **Given** the scale/mode list, **When** the user opens the selector,
   **Then** all scales/modes listed above are available as selectable
-  options, grouped as: Church Modes, Pentatonic, Blues, Other.
+  options, grouped as: Church Modes, Pentatonic, Blues, Other, Symmetric,
+  Bebop. *(Revised 2026-12-23, T148: Symmetric and Bebop groups added with
+  the enlarged catalogue.)*
 
 ---
 

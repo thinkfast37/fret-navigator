@@ -169,7 +169,9 @@ minor)", teaching where the mixture comes from.
   **Given** a 7-note scale is selected, **When** the chord root dropdown renders, **Then**
   each diatonic degree's Roman numeral is cased by the scale's own triad quality on that
   degree (upper for major/augmented, lower for minor/diminished, with ° for diminished —
-  e.g. Ionian: I, ii, iii, IV, V, vi, vii°).
+  e.g. Ionian: I, ii, iii, IV, V, vi, vii°). A degree whose stacked thirds form none of
+  those four triads keeps its numeral upper-case and unmarked. *(Revised 2026-12-23,
+  feature 001 T148: Double Harmonic and Hungarian Minor each have two such degrees.)*
 
 - **AC-3.3.2** — Non-diatonic chord roots are labelled as borrowed with a source when one is common
 

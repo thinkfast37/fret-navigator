@@ -563,3 +563,31 @@ but never logged as tasks. Added so every plan item carries a test task (spec-tr
   message on a stuck clock, cleared by a Reset that works) and `tests/audio.test.js`
   (`resetAudio()` resolves false for a frozen clock, true for a moving one). Written
   failing first.
+- [X] T148 [US4] Spec + implementation (2026-12-23, AC-1.4.1, AC-1.4.3, AC-1.4.4, P-005;
+  approved spill AC-6.1.1, AC-3.3.1): the scale catalogue grows from 13 to 29 at the
+  maintainer's request ("add all of those scales", then "three plus more, on both apps").
+  Story 4's tables in `specs/001-fretboard-visualizer/spec.md` gain Suspended, Blues Minor
+  and Blues Major Pentatonic (rhythm-master's three), Hirajoshi, In Sen, six seven-note
+  scales under Other (Harmonic Major, Phrygian Dominant, Lydian Dominant, Altered, Double
+  Harmonic, Hungarian Minor) and the new Symmetric (Whole Tone, both Diminished) and Bebop
+  (Dominant, Major) groups; AC-1.4.4 names the two new groups. Spill approved before the
+  code: Double Harmonic and Hungarian Minor each have two degrees whose stacked thirds are
+  no major/minor/diminished/augmented triad, so AC-6.1.1 in
+  `specs/006-key-aware-chords/spec.md` (Case /3 reworded, Case /4 added) and AC-3.3.1 in
+  `specs/003-chord-mode/spec.md` now say those degrees take the closest parallel church
+  mode's triad and an upper-case unmarked numeral — what the code already did for a degree
+  with no triad, so no logic changed. All three specs revised **before** the
+  implementation, per CLAUDE.md §2. `src/js/theory.js` (`SCALES`), `src/js/controls.js`
+  (`SCALE_CATEGORY_ORDER`); `specs/001-fretboard-visualizer/data-model.md` and
+  `specs/001-fretboard-visualizer/contracts/theory-api.md` counts updated. rhythm-master
+  takes the same list in its own change.
+- [X] T149 [US4] Test task for T148: `tests/controls.test.js` (DOM: the scale-select test
+  renamed to `AC-1.4.4 — All scales and modes selectable, grouped by category` and now
+  asserting every option in all six groups — AC-1.4.4 leaves the baseline) and
+  `tests/theory.test.js` (the Story 4 table copy and group counts extended to 29; every
+  formula agrees with its offsets; every member of every scale on every root spells on its
+  formula's letter; AC-6.1.1/3 renamed to the revised Case and AC-6.1.1/4 added; AC-3.3.1
+  asserts Double Harmonic's numerals). **Tests changed to follow revised ACs (§2a)**: the
+  13-scale count, the four-group list and AC-6.1.1/3's "every degree" each asserted the
+  spec as it stood before T148 revised it; none was relaxed — each now asserts the revised
+  text in full.

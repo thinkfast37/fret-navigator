@@ -30,7 +30,7 @@ Standard are represented as `Tuning` records; "Custom Tuning" is the same shape 
 | `degreeFormula` | `string[]` | Exact formula tokens from Story 4, e.g. `["1","2","b3","4","5","6","b7"]` for Dorian — used verbatim for "Degrees" label mode (FR-013). |
 | `semitoneOffsets` | `number[]` | Matching semitone-from-root values, e.g. `[0,2,3,5,7,9,10]` for Dorian — the single source of truth for in-scale computation (FR-011). |
 
-All 13 scales/modes from Story 4's four tables are represented as `Scale` records.
+All 29 scales/modes from Story 4's six tables (13 in four tables until 2026-12-23, T148) are represented as `Scale` records.
 
 ### Chromatic Degree Role
 | Field | Type | Notes |

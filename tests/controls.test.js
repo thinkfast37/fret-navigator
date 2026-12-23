@@ -201,10 +201,26 @@ describe("initRootControls (Story 3, FR-008/FR-009, UAT round 1 section C3)", ()
 });
 
 describe("initScaleControls (Story 4, FR-010)", () => {
-  test("builds a scale select grouped Church Modes/Pentatonic/Blues/Other", () => {
+  test("AC-1.4.4 — All scales and modes selectable, grouped by category", () => {
     const select = document.getElementById("scale-select");
-    const groupLabels = [...select.querySelectorAll("optgroup")].map((og) => og.label);
-    assert.deepEqual(groupLabels, ["Church Modes", "Pentatonic", "Blues", "Other"]);
+    const groups = Object.fromEntries(
+      [...select.querySelectorAll("optgroup")].map((og) => [og.label, [...og.querySelectorAll("option")].map((o) => o.textContent)])
+    );
+    assert.deepEqual(Object.keys(groups), ["Church Modes", "Pentatonic", "Blues", "Other", "Symmetric", "Bebop"]);
+    assert.deepEqual(groups["Church Modes"], [
+      "Ionian (Major)", "Dorian", "Phrygian", "Lydian", "Mixolydian", "Aeolian (Natural Minor)", "Locrian",
+    ]);
+    assert.deepEqual(groups.Pentatonic, [
+      "Major Pentatonic", "Suspended Pentatonic", "Blues Minor Pentatonic", "Blues Major Pentatonic",
+      "Minor Pentatonic", "Hirajoshi", "In Sen",
+    ]);
+    assert.deepEqual(groups.Blues, ["Minor Blues", "Major Blues"]);
+    assert.deepEqual(groups.Other, [
+      "Harmonic Minor", "Melodic Minor (ascending/jazz)", "Harmonic Major", "Phrygian Dominant",
+      "Lydian Dominant", "Altered (Super Locrian)", "Double Harmonic", "Hungarian Minor",
+    ]);
+    assert.deepEqual(groups.Symmetric, ["Whole Tone", "Diminished (Whole-Half)", "Diminished (Half-Whole)"]);
+    assert.deepEqual(groups.Bebop, ["Bebop Dominant", "Bebop Major"]);
   });
 
   test("US4 Scenario 1/2: selecting a scale updates state.scaleId", () => {
